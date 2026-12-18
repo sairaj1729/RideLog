@@ -1,6 +1,6 @@
-# RideLog — Specification Pack
+# RideLog — Engineering Specifications
 
-This folder is the source of truth for building RideLog. Give these files to your coding AI together, not one at a time. Ask it to read all specifications before changing code.
+This folder contains the engineering specifications, architecture, data model, API contract, and test plan for RideLog.
 
 ## Product
 RideLog is a responsive MERN application for organizing group road trips and fairly tracking shared trip expenses. Users create trips, invite/add participants, maintain stops, record expenses, and see transparent balances and suggested settlements.
@@ -41,8 +41,5 @@ RideLog is a responsive MERN application for organizing group road trips and fai
 - Do not silently change the product requirements. If a requirement is ambiguous, ask before making a major assumption.
 - Keep frontend and backend responsibilities separate. Frontend validation improves UX; backend validation is authoritative.
 - Provide loading, empty, success and error states for every data-driven screen.
-- Do not claim Code0 was used for a task unless it was actually used and independently checked.
+- Keep the Code0 activity log accurate and independently verify all changes with tests.
 - Keep README setup instructions aligned with the actual implementation.
-
-## Recommended AI coding instruction
-"Read every file in the RideLog specification pack before coding. Summarize the requirements, identify contradictions or missing decisions, and propose a phased implementation plan. Do not start implementation until you have listed the proposed data model, API routes, page/component tree, and test strategy. Follow the specifications as the source of truth. Implement one phase at a time and run the relevant tests after each phase."
