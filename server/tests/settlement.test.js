@@ -182,4 +182,27 @@ describe('Expense allocation & settlement engine', () => {
     expect(totalTransfers).toBe(totalDebtor);
     expect(totalTransfers).toBe(totalCreditor);
   });
+
+  it('11. rejects non-safe-integer or non-finite inputs in settlement helpers', () => {
+    expect(() => allocateEqualExpense(Number.MAX_SAFE_INTEGER + 1, ['a', 'b'])).toThrow();
+    expect(() => allocateEqualExpense(100.5, ['a', 'b'])).toThrow();
+    expect(() =>
+      calculateSettlements([
+        { participantId: 'a', name: 'Alice', netBalancePaise: NaN },
+        { participantId: 'b', name: 'Bob', netBalancePaise: 0 }
+      ])
+    ).toThrow();
+    expect(() =>
+      calculateSettlements([
+        { participantId: 'a', name: 'Alice', netBalancePaise: Infinity },
+        { participantId: 'b', name: 'Bob', netBalancePaise: -Infinity }
+      ])
+    ).toThrow();
+    expect(() =>
+      calculateSettlements([
+        { participantId: 'a', name: 'Alice', netBalancePaise: 10.5 },
+        { participantId: 'b', name: 'Bob', netBalancePaise: -10.5 }
+      ])
+    ).toThrow();
+  });
 });

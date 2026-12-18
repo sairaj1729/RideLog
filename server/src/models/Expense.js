@@ -27,8 +27,8 @@ const expenseSchema = new mongoose.Schema(
       type: Number,
       required: true,
       validate: {
-        validator: (v) => Number.isInteger(v) && v > 0,
-        message: 'Amount must be a positive integer in paise.'
+        validator: (v) => Number.isSafeInteger(v) && v > 0,
+        message: 'Amount must be a positive safe integer in paise.'
       }
     },
     category: {

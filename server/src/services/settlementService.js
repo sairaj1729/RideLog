@@ -20,8 +20,8 @@ function stableParticipantOrder(a, b) {
  * `remainder` participants when sorted lexicographically by participant ID.
  */
 export function allocateEqualExpense(amountPaise, splitParticipantIds) {
-  if (!Number.isInteger(amountPaise) || amountPaise <= 0) {
-    throw new Error('amountPaise must be a positive integer');
+  if (!Number.isSafeInteger(amountPaise) || amountPaise <= 0) {
+    throw new Error('amountPaise must be a positive safe integer');
   }
   if (!Array.isArray(splitParticipantIds) || splitParticipantIds.length === 0) {
     throw new Error('splitParticipantIds must be a non-empty array');
@@ -77,6 +77,9 @@ export function computeTripSummary(participants, expenses) {
     const splitIds = expense.splitAmong.map((id) => id.toString());
 
     totalSpendPaise += amountPaise;
+    if (!Number.isSafeInteger(totalSpendPaise)) {
+      throw ApiError.internal('Total trip expenditure exceeds safe integer range.');
+    }
 
     const payerEntry = participantMap.get(paidById);
     if (!payerEntry) {
@@ -129,6 +132,12 @@ export function computeTripSummary(participants, expenses) {
  * Zero balances are omitted. Output is deterministic via stableParticipantOrder.
  */
 export function calculateSettlements(participantBalances) {
+  for (const p of participantBalances) {
+    if (!Number.isSafeInteger(p.netBalancePaise)) {
+      throw new Error('All participant netBalancePaise values must be safe integers');
+    }
+  }
+
   const debtors = participantBalances
     .filter((p) => p.netBalancePaise < 0)
     .map((p) => ({

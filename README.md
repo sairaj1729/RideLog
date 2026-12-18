@@ -198,7 +198,7 @@ Use the table below to record your genuine Code0 VS Code extension sessions (`fr
 
 | Date/Time | Feature | Code0 Prompt | Code0 Assistance | My Decisions | Independent Verification | Outcome |
 |---|---|---|---|---|---|---|
-| *(Record actual session)* | | | | | | |
+| 18 Dec 2026, 21:14 IST | Settlement & Integer-Paise Engine (`settlementService.js`) | *"can you check settlementService.js and see if there's any edge case where the balances might not add up to 0 or if floating point sneaks in anywhere?"* | Identified that `allocateEqualExpense` and `Expense.js` checked `Number.isInteger` instead of `Number.isSafeInteger`, `computeTripSummary` did not guard cumulative `totalSpendPaise` against safe-integer overflow, and `calculateSettlements` trusted non-finite/float inputs (`NaN`, `Infinity`). | Accepted all findings and added `Number.isSafeInteger` checks in `Expense.js`, `allocateEqualExpense`, `computeTripSummary`, and `calculateSettlements`. | Added unit test case 11 in `server/tests/settlement.test.js` and ran `npm run lint` and `npm run test:server`. | All 3 backend test suites (13 tests) and ESLint passed. |
 
 ---
 
