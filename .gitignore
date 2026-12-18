@@ -31,3 +31,6 @@ client/coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local reference specs
+RideLog_Specifications/
