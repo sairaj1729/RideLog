@@ -130,6 +130,7 @@ export function ExpenseModal({ open, onClose, trip, expense = null, onSaved }) {
     <Modal
       open={open}
       onClose={onClose}
+      preventClose={saving}
       title={isEditing ? 'Edit expense' : 'Add expense'}
     >
       {serverError && (
