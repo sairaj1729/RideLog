@@ -205,4 +205,41 @@ describe('Expense allocation & settlement engine', () => {
       ])
     ).toThrow();
   });
+
+  it('12. balances a nine-person trip when the payer is excluded from an expense', () => {
+    const participants = Array.from({ length: 9 }, (_, index) => ({
+      _id: `p${index + 1}`,
+      name: `Participant ${index + 1}`,
+      role: index === 0 ? 'owner' : 'guest'
+    }));
+    const expenses = [
+      {
+        amountPaise: 3_800_000,
+        category: 'food',
+        paidBy: 'p1',
+        splitAmong: participants.slice(1).map((participant) => participant._id)
+      }
+    ];
+
+    const summary = computeTripSummary(participants, expenses);
+    expect(summary.totalSpendPaise).toBe(3_800_000);
+    expect(summary.participants.reduce((sum, participant) => sum + participant.netBalancePaise, 0)).toBe(0);
+
+    const settlements = calculateSettlements(summary.participants);
+    const totalTransfers = settlements.transfers.reduce((sum, transfer) => sum + transfer.amountPaise, 0);
+    const totalDebtor = summary.participants
+      .filter((participant) => participant.netBalancePaise < 0)
+      .reduce((sum, participant) => sum - participant.netBalancePaise, 0);
+    const totalCreditor = summary.participants
+      .filter((participant) => participant.netBalancePaise > 0)
+      .reduce((sum, participant) => sum + participant.netBalancePaise, 0);
+
+    expect(settlements.isBalanced).toBe(false);
+    expect(settlements.transfers).toHaveLength(8);
+    expect(totalTransfers).toBe(3_800_000);
+    expect(totalTransfers).toBe(totalDebtor);
+    expect(totalTransfers).toBe(totalCreditor);
+    expect(settlements.transfers.every((transfer) => transfer.toParticipantId === 'p1')).toBe(true);
+    expect(settlements.transfers.every((transfer) => transfer.amountPaise === 475_000)).toBe(true);
+  });
 });
